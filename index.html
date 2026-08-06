@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SIGA - Sistema Inteligente de Gestión Académica</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="auth-screen">
+    <div class="auth-container">
+      <div class="auth-card">
+        <div class="auth-header">
+          <span style="font-size:48px;">🎓</span>
+          <h1>SIGA</h1>
+          <p>Sistema Inteligente de Gestión Académica</p>
+        </div>
+        <div class="auth-body" id="auth-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" style="display:none;">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo" id="sidebar-logo">🎓</span>
+        <div>
+          <h1 id="sidebar-title">SIGA</h1>
+          <span id="sidebar-subtitle">Sistema Académico</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menu-toggle">☰</button>
+          <h2 class="page-title" id="page-title">Dashboard</h2>
+        </div>
+        <div class="topbar-right">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="search" class="form-control" id="global-search" placeholder="Buscar en todo el sistema...">
+          </div>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="section active" id="section-dashboard">
+          <div class="cards-grid" id="dashboard-cards"></div>
+          <div class="table-container" style="padding:20px;">
+            <h3 style="margin-bottom:12px;font-size:16px;">Actividad reciente</h3>
+            <div id="dashboard-recent"></div>
+          </div>
+          <div id="dashboard-student-subjects" style="margin-top:24px;"></div>
+        </section>
+
+        <section class="section" id="section-students">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-student">➕ Nuevo Estudiante</button>
+              <select class="form-control" id="filter-student-career"><option value="">Todas las carreras</option></select>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" class="form-control" id="search-students" placeholder="Buscar estudiante...">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Matrícula</th><th>Nombre</th><th>Apellido</th><th>Carrera</th><th>Correo</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+              <tbody id="table-students"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-teachers">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-teacher">➕ Nuevo Docente</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" class="form-control" id="search-teachers" placeholder="Buscar docente...">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Nombre</th><th>Especialidad</th><th>Correo</th><th>Teléfono</th><th>Acciones</th></tr></thead>
+              <tbody id="table-teachers"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-subjects">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-subject">➕ Nueva Asignatura</button>
+              <select class="form-control" id="filter-subject-career"><option value="">Todas las carreras</option></select>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" class="form-control" id="search-subjects" placeholder="Buscar asignatura...">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Código</th><th>Nombre</th><th>Créditos</th><th>Facultad</th><th>Carrera</th><th>Docente</th><th>Acciones</th></tr></thead>
+              <tbody id="table-subjects"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-enrollment">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-enrollment">➕ Nueva Matrícula</button>
+            </div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-enrollment-status">
+                <option value="">Todos los estados</option>
+                <option value="Activa">Activa</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Estudiante</th><th>Carrera</th><th>Periodo</th><th>Asignaturas</th><th>Créditos</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-enrollment"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-grades">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <select class="form-control" id="select-grade-student"><option value="">Seleccionar estudiante</option></select>
+              <button class="btn btn-primary" id="btn-save-grades" disabled>💾 Guardar Calificaciones</button>
+            </div>
+            <div class="toolbar-right">
+              <span id="grade-avg-display" style="font-weight:600;"></span>
+            </div>
+          </div>
+          <div id="grades-form-area" style="display:none;">
+            <div class="table-container" style="margin-bottom:16px;">
+              <table class="data-table">
+                <thead><tr><th>Asignatura</th><th>P1 (20%)</th><th>P2 (20%)</th><th>P3 (20%)</th><th>Ex. Final (40%)</th><th>Promedio</th><th>Estado</th></tr></thead>
+                <tbody id="table-grades"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="empty-state" id="grades-empty">
+            <div class="empty-icon">📊</div>
+            <h3>Selecciona un estudiante</h3>
+            <p>Elige un estudiante para ver y editar sus calificaciones.</p>
+          </div>
+        </section>
+
+        <section class="section" id="section-schedules">
+          <div class="tabs">
+            <div class="tab active" data-tab="schedule-table">Tabla</div>
+            <div class="tab" data-tab="schedule-calendar">Calendario Semanal</div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-schedule">➕ Nuevo Horario</button>
+            </div>
+          </div>
+          <div id="tab-schedule-table">
+            <div class="table-container">
+              <table class="data-table">
+                <thead><tr><th>Día</th><th>Hora Inicio</th><th>Hora Fin</th><th>Asignatura</th><th>Aula</th><th>Docente</th><th>Acciones</th></tr></thead>
+                <tbody id="table-schedules"></tbody>
+              </table>
+            </div>
+          </div>
+          <div id="tab-schedule-calendar" style="display:none;">
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </div>
+        </section>
+
+        <section class="section" id="section-requests">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-request">➕ Nueva Solicitud</button>
+            </div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-request-status">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En proceso">En proceso</option>
+                <option value="Completada">Completada</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Estudiante</th><th>Tipo</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-requests"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-assignments">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-assignment">➕ Nueva Tarea</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Título</th><th>Descripción</th><th>Asignatura</th><th>Docente</th><th>Fecha límite</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-assignments"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-accounts">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-account">➕ Nueva Transacción</button>
+            </div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-account-student">
+                <option value="">Todos los estudiantes</option>
+              </select>
+              <select class="form-control" id="filter-account-type">
+                <option value="">Todos los tipos</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table" id="table-accounts">
+              <tbody></tbody>
+            </table>
+          </div>
+          <div id="accounts-summary"></div>
+        </section>
+
+        <section class="section" id="section-reports">
+          <div class="tabs">
+            <div class="tab active" data-tab="report-students">Estudiantes</div>
+            <div class="tab" data-tab="report-teachers">Docentes</div>
+            <div class="tab" data-tab="report-enrollments">Matrículas</div>
+            <div class="tab" data-tab="report-grades">Calificaciones</div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-right">
+              <button class="btn btn-secondary" id="btn-export-csv">📥 Exportar CSV</button>
+              <button class="btn btn-primary" id="btn-export-pdf">🖨️ Imprimir / PDF</button>
+            </div>
+          </div>
+          <div class="table-container printable">
+            <div id="report-content"></div>
+          </div>
+        </section>
+
+        <section class="section" id="section-config">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-save-config">💾 Guardar Configuración</button>
+            </div>
+          </div>
+          <div style="max-width:600px;">
+            <div class="table-container" style="padding:24px;">
+              <div class="form-group">
+                <label>Nombre de la Universidad</label>
+                <input type="text" class="form-control" id="config-name" placeholder="Ej: Universidad Nacional">
+              </div>
+              <div class="form-group">
+                <label>Logo (emoji o texto)</label>
+                <input type="text" class="form-control" id="config-logo" placeholder="Ej: 🎓">
+              </div>
+              <div class="form-group">
+                <label>Subtítulo / Lema</label>
+                <input type="text" class="form-control" id="config-subtitle" placeholder="Ej: Excelencia Académica 2025">
+              </div>
+              <div class="form-group">
+                <label>Dirección</label>
+                <input type="text" class="form-control" id="config-address" placeholder="Dirección institucional">
+              </div>
+              <div class="form-group">
+                <label>Teléfono</label>
+                <input type="text" class="form-control" id="config-phone" placeholder="Teléfono de contacto">
+              </div>
+              <div class="form-group">
+                <label>Correo institucional</label>
+                <input type="text" class="form-control" id="config-email" placeholder="contacto@universidad.edu">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="section-catalog">
+          <div class="tabs">
+            <div class="tab active" data-tab="catalog-faculties">Facultades</div>
+            <div class="tab" data-tab="catalog-careers">Carreras</div>
+            <div class="tab" data-tab="catalog-periods">Períodos</div>
+          </div>
+          <div id="tab-catalog-faculties">
+            <div class="toolbar"><div class="toolbar-left"><button class="btn btn-primary" id="btn-new-faculty">➕ Nueva Facultad</button></div></div>
+            <div class="table-container"><table class="data-table"><thead><tr><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr></thead><tbody id="table-faculties"></tbody></table></div>
+          </div>
+          <div id="tab-catalog-careers" style="display:none;">
+            <div class="toolbar"><div class="toolbar-left"><button class="btn btn-primary" id="btn-new-career">➕ Nueva Carrera</button></div></div>
+            <div class="table-container"><table class="data-table"><thead><tr><th>Nombre</th><th>Facultad</th><th>Duración</th><th>Acciones</th></tr></thead><tbody id="table-careers"></tbody></table></div>
+          </div>
+          <div id="tab-catalog-periods" style="display:none;">
+            <div class="toolbar"><div class="toolbar-left"><button class="btn btn-primary" id="btn-new-period">➕ Nuevo Período</button></div></div>
+            <div class="table-container"><table class="data-table"><thead><tr><th>Nombre</th><th>Fecha Inicio</th><th>Fecha Fin</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="table-periods"></tbody></table></div>
+          </div>
+        </section>
+
+        <section class="section" id="section-announcements">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-announcement">📢 Nuevo Aviso</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Título</th><th>Mensaje</th><th>Destinatarios</th><th>Fecha</th><th>Acciones</th></tr></thead>
+              <tbody id="table-announcements"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-attendance">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <select class="form-control" id="filter-attendance-subject"><option value="">Seleccionar asignatura</option></select>
+              <input type="date" class="form-control" id="filter-attendance-date">
+               <button class="btn btn-primary" id="btn-daily-attendance">📅 Ver Asistencia Mensual</button>
+            </div>
+            <div class="toolbar-right">
+              <label style="font-size:13px;color:var(--text-secondary);">Mes:</label>
+              <input type="month" class="form-control" id="attendance-month" style="width:auto;">
+            </div>
+          </div>
+          <div class="table-container" style="overflow-x:auto;">
+            <table class="data-table" id="attendance-monthly-table">
+              <thead id="attendance-monthly-head"></thead>
+              <tbody id="attendance-monthly-body"></tbody>
+            </table>
+          </div>
+          <div id="attendance-regular-container" style="margin-top:16px;">
+            <h3 style="font-size:16px;margin-bottom:8px;">Registro general</h3>
+            <table class="data-table">
+              <thead><tr><th>Estudiante</th><th>Asignatura</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-attendance"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-profile">
+          <div id="profile-container"></div>
+        </section>
+
+        <section class="section" id="section-users">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-user">➕ Nuevo Usuario</button>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" class="form-control" id="search-users" placeholder="Buscar usuario...">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-users"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-roles">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Roles y Permisos</h3></div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Rol</th><th>Descripción</th><th>Módulos</th></tr></thead>
+              <tbody id="table-roles"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-academic_history">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Historial Académico</h3></div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-history-student"><option value="">Todos los estudiantes</option></select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Estudiante</th><th>Materia</th><th>Docente</th><th>Créditos</th><th>Calificación</th><th>Estado</th><th>Período</th></tr></thead>
+              <tbody id="table-academic-history"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-audit">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Auditoría del Sistema</h3></div>
+            <div class="toolbar-right">
+              <input type="date" class="form-control" id="filter-audit-date">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Detalle</th><th>IP</th></tr></thead>
+              <tbody id="table-audit"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-backups">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Copias de Seguridad</h3></div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-create-backup">💾 Crear Copia</button>
+              <button class="btn btn-secondary" id="btn-restore-backup">📥 Restaurar</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Fecha</th><th>Tipo</th><th>Tamaño</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-backups"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-submissions">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <button class="btn btn-primary" id="btn-new-submission">📤 Nueva Entrega</button>
+            </div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-submission-status">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="entregada">Entregada</option>
+                <option value="calificada">Calificada</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Título</th><th>Estudiante</th><th>Asignatura</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-submissions"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-admissions">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Proceso de Admisiones</h3></div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-admission-status">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Aprobado">Aprobado</option>
+                <option value="Rechazado">Rechazado</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Aspirante</th><th>Carrera</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-admissions"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-payments">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Registro de Pagos</h3></div>
+            <div class="toolbar-right">
+              <select class="form-control" id="filter-payment-student"><option value="">Todos los estudiantes</option></select>
+              <input type="date" class="form-control" id="filter-payment-date">
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Estudiante</th><th>Tipo</th><th>Monto</th><th>Fecha</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-payments"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-scholarships">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Gestión de Becas</h3></div>
+            <div class="toolbar-right">
+              <button class="btn btn-primary" id="btn-new-scholarship">➕ Nueva Beca</button>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>ID</th><th>Estudiante</th><th>Tipo</th><th>Monto</th><th>Fecha Inicio</th><th>Fecha Fin</th><th>Estado</th><th>Acciones</th></tr></thead>
+              <tbody id="table-scholarships"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-balance">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Balances Financieros</h3></div>
+          </div>
+          <div class="cards-grid" id="balance-cards"></div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead><tr><th>Concepto</th><th>Ingresos</th><th>Egresos</th><th>Balance</th></tr></thead>
+              <tbody id="table-balance"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="section" id="section-financial_reports">
+          <div class="toolbar">
+            <div class="toolbar-left"><h3 style="font-size:18px;">Reportes Financieros</h3></div>
+            <div class="toolbar-right">
+              <button class="btn btn-secondary" id="btn-export-financial-csv">📥 Exportar CSV</button>
+              <button class="btn btn-primary" id="btn-export-financial-pdf">🖨️ Imprimir / PDF</button>
+            </div>
+          </div>
+          <div class="table-container printable">
+            <div id="financial-report-content"></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modal-title">Título</h3>
+        <button class="modal-close" id="modal-close">&times;</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+      <h3 class="confirm-title" id="confirm-title">Confirmar</h3>
+      <p class="confirm-text" id="confirm-text">¿Estás seguro?</p>
+      <div class="confirm-actions">
+        <button class="btn btn-secondary" id="confirm-cancel">Cancelar</button>
+        <button class="btn btn-danger" id="confirm-ok">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/students.js"></script>
+  <script src="js/teachers.js"></script>
+  <script src="js/subjects.js"></script>
+  <script src="js/enrollment.js"></script>
+  <script src="js/grades.js"></script>
+  <script src="js/schedules.js"></script>
+  <script src="js/requests.js"></script>
+  <script src="js/assignments.js"></script>
+  <script src="js/accounts.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/catalog.js"></script>
+  <script src="js/announcements.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/roles.js"></script>
+  <script src="js/scholarships.js"></script>
+  <script src="js/backups.js"></script>
+  <script src="js/submissions.js"></script>
+  <script src="js/admissions.js"></script>
+  <script src="js/payments.js"></script>
+  <script src="js/balance.js"></script>
+  <script src="js/academic_history.js"></script>
+  <script src="js/audit.js"></script>
+  <script src="js/financial_reports.js"></script>
+  <script src="js/seed.js"></script>
+</body>
+</html>
